@@ -5,8 +5,8 @@ namespace App\Filament\Review\Resources\Employees;
 use App\Filament\Resources\Employees\Schemas\EmployeeForm;
 use App\Filament\Resources\Employees\Schemas\EmployeeInfolist;
 use App\Filament\Resources\Employees\Tables\EmployeesTable;
-use App\Filament\Review\Resources\Employees\Pages\EditEmployee;
 use App\Filament\Review\Resources\Employees\Pages\ListEmployees;
+use App\Filament\Review\Resources\Employees\Pages\ViewEmployee;
 use App\Models\Employee;
 use App\Models\User;
 use App\Support\PersonalDataReviewer;
@@ -57,7 +57,7 @@ class EmployeeResource extends Resource
     {
         return [
             'index' => ListEmployees::route('/'),
-            'edit' => EditEmployee::route('/{record}/edit'),
+            'view' => ViewEmployee::route('/{record}'),
         ];
     }
 

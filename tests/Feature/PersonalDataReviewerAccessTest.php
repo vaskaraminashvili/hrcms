@@ -63,20 +63,32 @@ test('a reviewer sees every employee and can filter the list by department', fun
         ->assertCanSeeTableRecords([$academic, $administrative])
         ->assertCanNotSeeTableRecords([$otherFacultyEmployee]);
 
-    expect($reviewer->can('update', $academic))->toBeTrue()
-        ->and($reviewer->can('update', $otherFacultyEmployee))->toBeTrue()
+    expect($reviewer->can('view', $academic))->toBeTrue()
+        ->and($reviewer->can('view', $otherFacultyEmployee))->toBeTrue()
+        ->and($reviewer->can('update', $academic))->toBeFalse()
+        ->and($reviewer->can('update', $otherFacultyEmployee))->toBeFalse()
+        ->and($reviewer->can('importPersonalFile', $academic))->toBeFalse()
         ->and($reviewer->canAccessPanel(Filament::getPanel('admin')))->toBeFalse()
         ->and($reviewer->canAccessPanel(Filament::getPanel('review')))->toBeTrue()
         ->and(EmployeeResource::getRelations())->toBe([]);
 
-    $this->get(EmployeeResource::getUrl('edit', ['record' => $academic]))
-        ->assertSuccessful();
+    Livewire::test(ListEmployees::class)
+        ->assertTableActionVisible('view')
+        ->assertDontSee('/employees/'.$academic->getKey().'/edit');
 
-    $this->get(EmployeeResource::getUrl('edit', ['record' => $otherFacultyEmployee]))
+    $this->get(EmployeeResource::getUrl('view', ['record' => $academic]))
+        ->assertSuccessful()
+        ->assertSee(__('filament.admin.view_employee.title'))
+        ->assertDontSee(__('filament-panels::resources/pages/edit-record.form.actions.save.label'));
+
+    $this->get(EmployeeResource::getUrl('view', ['record' => $otherFacultyEmployee]))
         ->assertSuccessful()
         ->assertSee(__('cv.actions.download'))
         ->assertSee('/cv/ka?download=1')
         ->assertSee('/cv/en?download=1');
+
+    $this->get('/review/employees/'.$academic->getKey().'/edit')
+        ->assertNotFound();
 
     $this->get('/cms')->assertForbidden();
 
