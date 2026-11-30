@@ -15,6 +15,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Filament\Support\Enums\IconSize;
 use Filament\Tables\Columns\ImageColumn;
@@ -202,13 +203,13 @@ class EmployeesTable
                     ->visible(fn (Employee $record): bool => CreateEmployeeUserAction::canCreate($record)),
                 ResetEmployeeUserPasswordAction::make()
                     ->visible(fn (Employee $record): bool => ResetEmployeeUserPasswordAction::canReset($record)),
-                EditAction::make()
-                    ->label(''),
-                // when on tab deleted show restore action only
+                Filament::getCurrentPanel()?->getId() === 'review'
+                    ? ViewAction::make()->label('')
+                    : EditAction::make()->label(''),
                 RestoreAction::make()
-                    ->visible(fn (Employee $record): bool => $record->trashed()),
+                    ->visible(fn (Employee $record): bool => Filament::getCurrentPanel()?->getId() !== 'review' && $record->trashed()),
             ], RecordActionsPosition::BeforeColumns)
-            ->toolbarActions([
+            ->toolbarActions(Filament::getCurrentPanel()?->getId() === 'review' ? [] : [
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),

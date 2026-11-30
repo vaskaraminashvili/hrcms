@@ -27,6 +27,12 @@ class EmployeePolicy
 
     public function view(AuthUser $authUser, Employee $employee): bool
     {
+        $reviewer = $this->personalDataReviewer($authUser);
+
+        if ($reviewer !== null) {
+            return PersonalDataReviewer::employeeIsInScope($reviewer, $employee);
+        }
+
         return $authUser->can('View:Employee');
     }
 
@@ -52,10 +58,8 @@ class EmployeePolicy
 
     public function update(AuthUser $authUser, Employee $employee): bool
     {
-        $reviewer = $this->personalDataReviewer($authUser);
-
-        if ($reviewer !== null) {
-            return PersonalDataReviewer::employeeIsInScope($reviewer, $employee);
+        if ($this->personalDataReviewer($authUser) !== null) {
+            return false;
         }
 
         return $authUser->can('Update:Employee');
@@ -63,10 +67,8 @@ class EmployeePolicy
 
     public function importPersonalFile(AuthUser $authUser, Employee $employee): bool
     {
-        $reviewer = $this->personalDataReviewer($authUser);
-
-        if ($reviewer !== null) {
-            return PersonalDataReviewer::employeeIsInScope($reviewer, $employee);
+        if ($this->personalDataReviewer($authUser) !== null) {
+            return false;
         }
 
         if ($authUser->can('Update:Employee')) {
