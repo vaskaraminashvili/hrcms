@@ -46,7 +46,7 @@ class ScholarshipsAwardsSchema
                 ->label(__('filament.personal_file.scholarships_awards.download_filled_template'))
                 ->icon(Heroicon::ArrowDownOnSquare)
                 ->visible(fn (?Model $record): bool => $record !== null)
-                ->authorize('importPersonalFile')
+                ->authorize('downloadFilledPersonalFile')
                 ->action(function ($livewire): BinaryFileResponse {
                     $record = $livewire->getRecord();
 

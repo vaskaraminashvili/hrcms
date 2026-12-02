@@ -68,6 +68,7 @@ test('a reviewer sees every employee and can filter the list by department', fun
         ->and($reviewer->can('update', $academic))->toBeFalse()
         ->and($reviewer->can('update', $otherFacultyEmployee))->toBeFalse()
         ->and($reviewer->can('importPersonalFile', $academic))->toBeFalse()
+        ->and($reviewer->can('downloadFilledPersonalFile', $academic))->toBeTrue()
         ->and($reviewer->canAccessPanel(Filament::getPanel('admin')))->toBeFalse()
         ->and($reviewer->canAccessPanel(Filament::getPanel('review')))->toBeTrue()
         ->and(EmployeeResource::getRelations())->toBe([]);
