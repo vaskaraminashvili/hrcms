@@ -65,6 +65,17 @@ class EmployeePolicy
         return $authUser->can('Update:Employee');
     }
 
+    public function downloadFilledPersonalFile(AuthUser $authUser, Employee $employee): bool
+    {
+        $reviewer = $this->personalDataReviewer($authUser);
+
+        if ($reviewer !== null) {
+            return PersonalDataReviewer::employeeIsInScope($reviewer, $employee);
+        }
+
+        return $this->importPersonalFile($authUser, $employee);
+    }
+
     public function importPersonalFile(AuthUser $authUser, Employee $employee): bool
     {
         if ($this->personalDataReviewer($authUser) !== null) {

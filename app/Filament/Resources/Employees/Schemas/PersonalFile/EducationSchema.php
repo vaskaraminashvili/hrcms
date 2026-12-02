@@ -47,7 +47,7 @@ class EducationSchema
                 ->label(__('filament.personal_file.education.download_filled_template'))
                 ->icon(Heroicon::ArrowDownOnSquare)
                 ->visible(fn (?Model $record): bool => $record !== null)
-                ->authorize('update')
+                ->authorize('downloadFilledPersonalFile')
                 ->action(function ($livewire): BinaryFileResponse {
                     $record = $livewire->getRecord();
 
