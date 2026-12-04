@@ -13,6 +13,7 @@ return [
     'contact_information' => 'Contact information',
     'birth_date' => 'Date of birth',
     'gender_label' => 'Gender',
+    'citizenship_label' => 'Citizenship',
     'academic_qualification' => 'Academic qualification',
     'degree_title' => 'Degree',
     'degree_awarded_at' => 'Date awarded',

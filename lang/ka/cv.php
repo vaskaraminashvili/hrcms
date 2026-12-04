@@ -13,6 +13,7 @@ return [
     'contact_information' => 'საკონტაქტო ინფორმაცია',
     'birth_date' => 'დაბადების თარიღი',
     'gender_label' => 'სქესი',
+    'citizenship_label' => 'მოქალაქეობა',
     'academic_qualification' => 'აკადემიური ხარისხი',
     'degree_title' => 'ხარისხი',
     'degree_awarded_at' => 'მინიჭების თარიღი',

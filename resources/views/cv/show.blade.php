@@ -441,7 +441,7 @@
                             <circle cx="12" cy="10" r="3" />
                             <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 14 8 14s8-8.75 8-14a8 8 0 0 0-8-8z" />
                         </svg>
-                        {{ $country }}
+                        {{ __('cv.citizenship_label') }}: {{ $country }}
                     </div>
                 @endif
                 @if ($contact['address'])
