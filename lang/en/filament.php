@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'admin_login_heading' => 'Administration login',
 
     /*
     |--------------------------------------------------------------------------
@@ -84,6 +85,8 @@ return [
     'salary' => 'Salary',
     'comment' => 'Comment',
     'created_at' => 'Created at',
+    'date_from' => 'From',
+    'date_until' => 'Until',
     'updated_at' => 'Updated at',
     'deleted_at' => 'Deleted at',
     'from_year' => 'From year',
@@ -551,6 +554,10 @@ return [
 
     'employee_panel' => [
         'login_heading' => 'Employee authorization',
+    ],
+
+    'review_panel' => [
+        'login_heading' => 'Personal data review',
     ],
 
 ];

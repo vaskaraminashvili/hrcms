@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Employees\Tables;
 
+use App\Enums\DepartmentStatus;
 use App\Enums\EmployeeStatusEnum;
 use App\Filament\Resources\Employees\Actions\CreateEmployeeUserAction;
 use App\Filament\Resources\Employees\Actions\ResetEmployeeUserPasswordAction;
 use App\Models\Employee;
+use App\Models\Position;
 use App\Support\DepartmentBadgeColors;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -13,6 +15,8 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
+use Filament\Facades\Filament;
 use Filament\Support\Enums\IconSize;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -20,6 +24,7 @@ use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 
 use function Filament\Support\generate_icon_html;
@@ -191,19 +196,20 @@ class EmployeesTable
                             default => $query,
                         };
                     }),
+                ...self::reviewDepartmentFilter(),
             ])
             ->recordActions([
                 CreateEmployeeUserAction::make()
                     ->visible(fn (Employee $record): bool => CreateEmployeeUserAction::canCreate($record)),
                 ResetEmployeeUserPasswordAction::make()
                     ->visible(fn (Employee $record): bool => ResetEmployeeUserPasswordAction::canReset($record)),
-                EditAction::make()
-                    ->label(''),
-                // when on tab deleted show restore action only
+                Filament::getCurrentPanel()?->getId() === 'review'
+                    ? ViewAction::make()->label('')
+                    : EditAction::make()->label(''),
                 RestoreAction::make()
-                    ->visible(fn (Employee $record): bool => $record->trashed()),
+                    ->visible(fn (Employee $record): bool => Filament::getCurrentPanel()?->getId() !== 'review' && $record->trashed()),
             ], RecordActionsPosition::BeforeColumns)
-            ->toolbarActions([
+            ->toolbarActions(Filament::getCurrentPanel()?->getId() === 'review' ? [] : [
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
@@ -219,7 +225,7 @@ class EmployeesTable
      */
     private static function appointmentPositionsBadgesHtml(Employee $record, string $column, bool $asBadge = true, int $col_width = 0): HtmlString
     {
-        $positions = $record->appointmentPositions;
+        $positions = self::visibleAppointmentPositions($record);
 
         if ($positions->isEmpty()) {
             return new HtmlString('');
@@ -279,7 +285,7 @@ class EmployeesTable
 
     private static function appointmentPositionsDateEndDescription(Employee $record): string
     {
-        $positions = $record->appointmentPositions;
+        $positions = self::visibleAppointmentPositions($record);
 
         if ($positions->isEmpty()) {
             return '';
@@ -289,6 +295,38 @@ class EmployeesTable
             ->take(3)
             ->map(fn ($position): string => $position->date_end?->format('d.m.Y') ?? 'N/A')
             ->implode(' · ');
+    }
+
+    /**
+     * @return array<int, SelectFilter>
+     */
+    private static function reviewDepartmentFilter(): array
+    {
+        if (Filament::getCurrentPanel()?->getId() !== 'review') {
+            return [];
+        }
+
+        return [
+            SelectFilter::make('department')
+                ->label(__('filament.department_id'))
+                ->relationship(
+                    name: 'appointmentPositions.department',
+                    titleAttribute: 'name',
+                    modifyQueryUsing: fn (Builder $query): Builder => $query
+                        ->where('status', DepartmentStatus::ACTIVE->value)
+                        ->orderBy('name'),
+                )
+                ->searchable()
+                ->preload(),
+        ];
+    }
+
+    /**
+     * @return Collection<int, Position>
+     */
+    private static function visibleAppointmentPositions(Employee $record): Collection
+    {
+        return $record->appointmentPositions;
     }
 
     /**
