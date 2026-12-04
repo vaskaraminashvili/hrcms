@@ -66,7 +66,7 @@ class EmployeeCvService
                 'address' => $this->formatAddress($employee, $locale),
             ],
             'birthDate' => $this->formatDate($employee->birth_date),
-            'country' => __('cv.citizenship.'.strtolower($employee->citizenship)),
+            'country' => $this->citizenshipLabel($employee->citizenship),
             'gender' => $this->genderLabel($employee->gender, $locale),
             'sections' => $this->buildSections($employee, $locale),
             'assets' => [
@@ -74,6 +74,28 @@ class EmployeeCvService
                 'cvIcon' => 'https://sms.tsmu.edu/hr/cv/img/cv.png',
             ],
         ];
+    }
+
+    /**
+     * Citizenship is free text, so every spelling (and typo) of Georgia is matched; anything else is shown as stored.
+     */
+    private function citizenshipLabel(?string $citizenship): ?string
+    {
+        $value = trim((string) $citizenship);
+
+        if ($value === '') {
+            return null;
+        }
+
+        $georgia = '/^(ს?აქა[ა-ჰ]*(\s+(რესპუბლიკის|მოქალაქე|მოქალაქეობა|ქართველი))*|ქართ[ა-ჰ]*|saqartvelo|georgia)([\s,\/-]+(საქართველო|ქართველი|georgia))?$/iu';
+
+        if (preg_match($georgia, $value) === 1) {
+            return __('cv.countries.საქართველო');
+        }
+
+        $key = 'cv.citizenship.'.$value;
+
+        return trans()->has($key) ? __($key) : $value;
     }
 
     /**
