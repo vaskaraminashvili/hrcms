@@ -6,6 +6,7 @@ use App\Enums\Education;
 use App\Enums\EmployeeStatusEnum;
 use App\Enums\Gender;
 use App\Enums\PersonalFile;
+use App\Filament\Resources\Employees\Actions\RenameMediaAction;
 use App\Filament\Resources\Employees\Schemas\PersonalFile\PersonalFileItemPayload;
 use App\Models\Employee;
 use Filament\Actions\Action;
@@ -138,6 +139,7 @@ class EmployeeForm
                                     ->multiple()
                                     ->openable()
                                     ->downloadable()
+                                    ->hintAction(RenameMediaAction::make())
                                     ->columnSpanFull()
                                     ->extraAttributes(['class' => 'attachments-upload']),
 
@@ -234,6 +236,7 @@ class EmployeeForm
                                         ->multiple()
                                         ->openable()
                                         ->downloadable()
+                                        ->hintAction(RenameMediaAction::make())
                                         ->columnSpanFull()
                                         ->extraAttributes(['class' => 'attachments-upload']);
 

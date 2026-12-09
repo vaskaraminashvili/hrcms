@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Employees\Schemas\PersonalFile;
 
 use App\Enums\PersonalFile;
+use App\Filament\Resources\Employees\Actions\RenameMediaAction;
 use App\Filament\Resources\Employees\Schemas\PersonalFile\Concerns\HasTranslatableFields;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 
@@ -23,6 +24,7 @@ class OtherSchema
                 ->columnSpanFull()
                 ->openable()
                 ->downloadable()
+                ->hintAction(RenameMediaAction::make())
                 ->removeUploadedFileButtonPosition('right')
                 ->extraAttributes(['class' => 'attachments-upload']),
         ];
