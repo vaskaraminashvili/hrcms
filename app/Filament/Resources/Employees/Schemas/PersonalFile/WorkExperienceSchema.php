@@ -46,7 +46,7 @@ class WorkExperienceSchema
                 ->action(fn (Get $get, Set $set) => $set(
                     'workExperiences',
                     collect($get('workExperiences'))
-                        ->sortBy(fn (array $job): string => ($job['started_at'] ?? null) ?: '9999')
+                        ->sortByDesc(fn (array $job): string => ($job['started_at'] ?? null) ?: '9999')
                         ->all(),
                 )),
             Action::make('sortWorkExperienceByEndDate')
@@ -59,7 +59,7 @@ class WorkExperienceSchema
                 ->action(fn (Get $get, Set $set) => $set(
                     'workExperiences',
                     collect($get('workExperiences'))
-                        ->sortBy(fn (array $job): string => ($job['ended_at'] ?? null) ?: '9999')
+                        ->sortByDesc(fn (array $job): string => ($job['ended_at'] ?? null) ?: '9999')
                         ->all(),
                 )),
             Action::make('downloadWorkExperienceTemplate')
