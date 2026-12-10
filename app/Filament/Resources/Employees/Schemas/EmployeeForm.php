@@ -155,27 +155,12 @@ class EmployeeForm
                                     ->schema($schemaClass::schema())
                                     ->collapsed()
                                     ->collapsible()
-                                    ->columnSpanFull();
-
-                                if ($case === PersonalFile::WORK_EXPERIENCE) {
-                                    $repeater
-                                        ->relationship(
-                                            modifyQueryUsing: fn ($query) => $query
-                                                ->orderByRaw('ended_at IS NULL DESC')
-                                                ->orderByDesc('ended_at')
-                                                ->orderByDesc('started_at'),
-                                        )
-                                        ->reorderable(false);
-                                } else {
-                                    $repeater
-                                        ->relationship(
-                                            modifyQueryUsing: fn (Builder $query) => $query
-                                                ->withoutTrashed(),
-                                        )
-                                        ->orderColumn('sort');
-                                }
-
-                                $repeater
+                                    ->columnSpanFull()
+                                    ->relationship(
+                                        modifyQueryUsing: fn (Builder $query) => $query
+                                            ->withoutTrashed(),
+                                    )
+                                    ->orderColumn('sort')
                                     ->mutateRelationshipDataBeforeCreateUsing(
                                         fn (array $data): ?array => PersonalFileItemPayload::withoutBlankItem($data, creating: true),
                                     )

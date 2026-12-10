@@ -13,6 +13,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -35,6 +36,32 @@ class WorkExperienceSchema
     public static function tabHeaderActions(): Actions
     {
         return Actions::make([
+            // Sorting only reorders the form; saving the page persists it, like dragging.
+            Action::make('sortWorkExperienceByStartDate')
+                ->label(__('filament.personal_file.work_experience.sort_by_started_at'))
+                ->color('success')
+                ->icon(Heroicon::BarsArrowUp)
+                ->visible(fn (?Model $record): bool => $record !== null)
+                ->authorize('importPersonalFile')
+                ->action(fn (Get $get, Set $set) => $set(
+                    'workExperiences',
+                    collect($get('workExperiences'))
+                        ->sortBy(fn (array $job): string => ($job['started_at'] ?? null) ?: '9999')
+                        ->all(),
+                )),
+            Action::make('sortWorkExperienceByEndDate')
+                ->label(__('filament.personal_file.work_experience.sort_by_ended_at'))
+                ->color('success')
+                ->icon(Heroicon::BarsArrowDown)
+                ->visible(fn (?Model $record): bool => $record !== null)
+                ->authorize('importPersonalFile')
+                // A job without an end date is the current one, so it goes first.
+                ->action(fn (Get $get, Set $set) => $set(
+                    'workExperiences',
+                    collect($get('workExperiences'))
+                        ->sortByDesc(fn (array $job): string => ($job['ended_at'] ?? null) ?: '9999')
+                        ->all(),
+                )),
             Action::make('downloadWorkExperienceTemplate')
                 ->label(__('filament.personal_file.work_experience.download_template'))
                 ->icon(Heroicon::ArrowDownTray)
