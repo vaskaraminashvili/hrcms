@@ -18,3 +18,12 @@ test('only super admins can rename uploaded files', function () {
     $this->actingAs($admin);
     expect(RenameMediaAction::canRename())->toBeTrue();
 });
+
+test('new file names allow only latin characters without spaces', function (string $name, int $matches) {
+    expect(preg_match(RenameMediaAction::NAME_PATTERN, $name))->toBe($matches);
+})->with([
+    ['diploma_2024-1', 1],
+    ['დიპლომი', 0],
+    ['my diploma', 0],
+    ['../diploma', 0],
+]);

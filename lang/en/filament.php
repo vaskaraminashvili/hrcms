@@ -81,6 +81,7 @@ return [
     'rename_files' => 'Rename files',
     'file' => 'File',
     'new_file_name' => 'New file name',
+    'file_name_hint' => 'Use only Latin letters, numbers, - and _. Use _ instead of a space.',
     'file_renamed' => 'File renamed',
     'act_date' => 'Act date',
     'clinical' => 'Clinical',

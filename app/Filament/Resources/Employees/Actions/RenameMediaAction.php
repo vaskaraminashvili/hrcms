@@ -10,10 +10,13 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class RenameMediaAction
 {
+    public const NAME_PATTERN = '/^[A-Za-z0-9_-]+$/D';
+
     public static function canRename(): bool
     {
         return auth()->user()?->hasRole(config('filament-shield.super_admin.name')) ?? false;
@@ -41,7 +44,9 @@ class RenameMediaAction
                     ->label(__('filament.new_file_name'))
                     ->required()
                     ->maxLength(150)
-                    ->regex('/^[^\\\\\/:*?"<>|]+$/u')
+                    ->regex(static::NAME_PATTERN)
+                    ->helperText(new HtmlString('<span style="color: var(--danger-600)">'.e(__('filament.file_name_hint')).'</span>'))
+                    ->validationMessages(['regex' => __('filament.file_name_hint')])
                     ->suffix(fn (Get $get): ?string => ($media = static::mediaFor($component)->firstWhere('id', (int) $get('media_id')))
                         ? ($media->extension ? '.'.$media->extension : null)
                         : null),
