@@ -59,7 +59,7 @@ class WorkExperienceSchema
                 ->action(fn (Get $get, Set $set) => $set(
                     'workExperiences',
                     collect($get('workExperiences'))
-                        ->sortByDesc(fn (array $job): string => ($job['ended_at'] ?? null) ?: '9999')
+                        ->sortBy(fn (array $job): string => ($job['ended_at'] ?? null) ?: '9999')
                         ->all(),
                 )),
             Action::make('downloadWorkExperienceTemplate')
