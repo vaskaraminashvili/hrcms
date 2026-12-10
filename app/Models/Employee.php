@@ -98,6 +98,7 @@ class Employee extends Model implements HasMedia
     public function workExperiences(): HasMany
     {
         return $this->hasMany(WorkExperience::class)
+            ->orderBy('sort')
             ->orderByRaw('ended_at IS NULL DESC')
             ->orderByDesc('ended_at')
             ->orderByDesc('started_at');
@@ -115,7 +116,9 @@ class Employee extends Model implements HasMedia
 
     public function publications(): HasMany
     {
-        return $this->hasMany(Publication::class)->orderBy('sort');
+        return $this->hasMany(Publication::class)
+            ->orderBy('sort')
+            ->orderByDesc('published_at');
     }
 
     public function textbooks(): HasMany

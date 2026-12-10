@@ -40,6 +40,42 @@ class PublicationsSchema
     public static function tabHeaderActions(): Actions
     {
         return Actions::make([
+            // Only reorders the form; saving the page writes it to the sort column.
+            Action::make('togglePublicationsDateSort')
+                ->label(__('filament.personal_file.publications.sort_by_published_at'))
+                ->color('success')
+                ->icon(Heroicon::ArrowsUpDown)
+                ->visible(fn (?Model $record): bool => $record !== null)
+                ->authorize('importPersonalFile')
+                ->action(function (Get $get, Set $set): void {
+                    $items = collect($get('publications'));
+                    $newestFirst = $items->sortByDesc(fn (array $item): int => (int) ($item['published_at'] ?? 0));
+
+                    $set('publications', $newestFirst->keys()->all() === $items->keys()->all()
+                        ? $items->sortBy(fn (array $item): int => (int) ($item['published_at'] ?? 0) ?: PHP_INT_MAX)->all()
+                        : $newestFirst->all());
+                }),
+            Action::make('clearPublicationsSort')
+                ->label(__('filament.personal_file.publications.clear_sort'))
+                ->icon(Heroicon::ArrowPath)
+                ->color('gray')
+                ->tooltip(__('filament.personal_file.publications.clear_sort_tooltip'))
+                ->requiresConfirmation()
+                ->modalDescription(__('filament.personal_file.publications.clear_sort_description'))
+                ->visible(fn (?Model $record): bool => $record !== null)
+                ->authorize('importPersonalFile')
+                ->action(function ($livewire): void {
+                    $record = $livewire->getRecord();
+                    $record->publications()->reorder()->update(['sort' => 0]);
+                    $record->unsetRelation('publications');
+
+                    $livewire->refreshFormData(['publications']);
+
+                    Notification::make()
+                        ->title(__('filament.personal_file.publications.clear_sort_success'))
+                        ->success()
+                        ->send();
+                }),
             Action::make('downloadPublicationsTemplate')
                 ->label(__('filament.personal_file.publications.download_template'))
                 ->icon(Heroicon::ArrowDownTray)
