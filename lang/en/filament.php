@@ -565,6 +565,12 @@ return [
     ],
 
     'employee_panel' => [
+        'forgot_password' => 'Forgot your password?',
+        'password_help' => 'To reset your password, email the address below. Include your personal number in the message.',
+        'copy_email' => 'Copy email address',
+        'email_copied' => 'Email address copied.',
+        'copy_failed' => 'Copy failed. Select the address and copy it manually.',
+        'login_email_label' => 'Enter your personal number followed by @tsmu.edu',
         'login_heading' => 'Employee authorization',
     ],
 
