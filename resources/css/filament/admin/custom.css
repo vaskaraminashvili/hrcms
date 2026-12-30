@@ -14,3 +14,24 @@
 .fi-badge .fi-badge-label:not(.fi-wrapped) {
     overflow: visible;
 }
+
+.fi-tabs-item[data-unloaded-tab][data-loading] .fi-badge {
+    display: none;
+}
+
+.fi-tabs-item[data-unloaded-tab][data-loading]::after {
+    content: "";
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: employee-tab-spin 0.7s linear infinite;
+}
+
+@keyframes employee-tab-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

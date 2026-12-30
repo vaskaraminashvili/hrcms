@@ -8,6 +8,7 @@ use App\Enums\Gender;
 use App\Enums\PersonalFile;
 use App\Filament\Resources\Employees\Actions\RenameMediaAction;
 use App\Filament\Resources\Employees\Schemas\PersonalFile\PersonalFileItemPayload;
+use App\Filament\Resources\Employees\Pages\EditEmployee;
 use App\Models\Employee;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -29,11 +30,14 @@ class EmployeeForm
 {
     public static function configure(Schema $schema): Schema
     {
+        $page = $schema->getLivewire();
+
         return $schema
             ->components([
                 Tabs::make(__('filament.tabs.container'))
+                    ->livewireProperty($page instanceof EditEmployee ? 'employeeTab' : null)
                     ->tabs([
-                        Tab::make(__('filament.tabs.basic_information'))
+                        'basic' => Tab::make(__('filament.tabs.basic_information'))
                             ->schema([
                                 Select::make('status')
                                     ->options(EmployeeStatusEnum::class)
@@ -146,7 +150,20 @@ class EmployeeForm
                             ])
                             ->columns(2),
                         ...array_map(
-                            function (PersonalFile $case) {
+                            function (PersonalFile $case) use ($page): Tab {
+                                $tab = Tab::make(__('filament.personal_file.tabs.'.$case->value))
+                                    ->key($case->value)
+                                    ->badge(fn ($record) => $record === null
+                                        ? 0
+                                        : (int) ($record->getAttribute($case->tabBadgeRelationCountAttribute())
+                                            ?? $record->{$case->relationship()}()->count())
+                                            + (int) ($record->getAttribute($case->tabBadgeMediaCountAttribute())
+                                                ?? $record->getMedia($case->mediaCollectionName())->count()));
+
+                                if ($page instanceof EditEmployee && ! in_array($case->value, $page->loadedEmployeeTabs, true)) {
+                                    return $tab->extraAttributes(['data-unloaded-tab' => $case->value]);
+                                }
+
                                 $schemaClass = $case->schemaClass();
 
                                 $repeater = Repeater::make($case->relationship())
@@ -236,16 +253,9 @@ class EmployeeForm
                                     array_unshift($tabSchema, $schemaClass::tabHeaderActions());
                                 }
 
-                                return Tab::make(__('filament.personal_file.tabs.'.$case->value))
-                                    ->badge(fn ($record) => $record === null
-                                        ? 0
-                                        : (int) ($record->getAttribute($case->tabBadgeRelationCountAttribute())
-                                            ?? $record->{$case->relationship()}()->count())
-                                            + (int) ($record->getAttribute($case->tabBadgeMediaCountAttribute())
-                                                ?? $record->getMedia($case->mediaCollectionName())->count()))
-                                    ->schema($tabSchema);
+                                return $tab->schema($tabSchema);
                             },
-                            PersonalFile::cases()
+                            collect(PersonalFile::cases())->keyBy('value')->all()
                         ),
                     ])
                     ->activeTab(1)
