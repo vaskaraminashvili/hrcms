@@ -8,8 +8,9 @@ use App\Filament\Resources\Employees\EmployeeResource;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Enums\Alignment;
-use Illuminate\Database\Eloquent\Model;
+use Livewire\Attributes\Locked;
 
 class EditEmployee extends EditRecord
 {
@@ -17,10 +18,27 @@ class EditEmployee extends EditRecord
 
     public static string|Alignment $formActionsAlignment = Alignment::Center;
 
-    protected function resolveRecord(int|string $key): Model
-    {
-        $record = parent::resolveRecord($key);
+    public string $employeeTab = 'basic';
 
+    /** @var list<string> */
+    #[Locked]
+    public array $loadedEmployeeTabs = [];
+
+    public function updatedEmployeeTab(string $value): void
+    {
+        if (! PersonalFile::tryFrom($value) || in_array($value, $this->loadedEmployeeTabs, true)) {
+            return;
+        }
+
+        $this->loadedEmployeeTabs[] = $value;
+        $form = $this->cacheSchema('form');
+        $tab = $form->getComponent(fn (object $component): bool => $component instanceof Tab && $component->getKey(isAbsolute: false) === $value);
+        $state = null;
+        $tab->getChildSchema()->hydrateState($state);
+    }
+
+    public function rendering(): void
+    {
         $relationships = array_map(
             fn (PersonalFile $case) => $case->relationship(),
             PersonalFile::cases(),
@@ -32,9 +50,7 @@ class EditEmployee extends EditRecord
                 fn ($query) => $query->where('collection_name', $case->mediaCollectionName());
         }
 
-        $record->loadCount(array_merge($relationships, $mediaCounts));
-
-        return $record;
+        $this->getRecord()->loadCount(array_merge($relationships, $mediaCounts));
     }
 
     /**
